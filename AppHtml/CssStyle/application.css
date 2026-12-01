@@ -173,3 +173,25 @@ body, .WebApp { font-family: "Segoe UI", Arial, sans-serif; }
 .ClubhouseList .WebList_Body .WebList_Row td {
     border-bottom-color: #edf1ee;
 }
+
+/* Cabecera y secciones de la ficha del jugador */
+#OWEBAPP .ClubhousePlayerTitle .WebLabel_content {
+    margin-bottom: 18px;
+    padding: 18px 22px;
+    background: var(--ff-ink);
+    color: var(--ff-mint);
+    border-radius: 12px;
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+#OWEBAPP .ClubhousePlayerSection .WebLabel_content {
+    margin-bottom: 12px;
+    padding: 0 0 8px;
+    border-bottom: 1px solid var(--ff-line);
+    color: var(--ff-green);
+    font-size: 15px;
+    font-weight: 700;
+}
