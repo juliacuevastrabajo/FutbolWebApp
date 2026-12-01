@@ -9,6 +9,7 @@ Use cWebMenuItem.pkg
 Use cWebForm.pkg
 Use SelectEquipo.wo
 Use cWebButton.pkg
+Use cWebLabel.pkg
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
@@ -44,34 +45,55 @@ Object oZoomJugador is a cWebView
         Set psCSSClass to "ClubhouseSheet"
         Set piColumnCount to 12
         WebSetResponsive piColumnCount rmMobile to 4
+        
+        Object oTituloFichaJugador is a cWebLabel
+            Set psCaption to "Jugador"
+            Set psCSSClass to "ClubhousePlayerTitle"
+            Set piColumnSpan to 0
+        End_Object
+
+        Object oDatosPersonales is a cWebLabel
+            Set psCaption to "Datos personales"
+            Set psCSSClass to "ClubhousePlayerSection"
+            Set piColumnSpan to 0
+        End_Object
 
         Object ojugadorNombre is a cWebForm
             Entry_Item jugador.Nombre
-            Set piColumnSpan to 12
+            Set piColumnSpan to 6
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Nombre"
+            WebSetResponsive piColumnSpan rmMobile to 0
         End_Object 
 
         Object ojugadorApellido is a cWebForm
             Entry_Item jugador.Apellido
-            Set piColumnSpan to 12
-            Set piColumnIndex to 0
+            Set piColumnSpan to 6
+            Set piColumnIndex to 6
             Set peLabelPosition to lpTop
             Set psLabel to "Apellido"
+            WebSetResponsive piColumnSpan rmMobile to 0
+            WebSetResponsive piColumnIndex rmMobile to 0
         End_Object 
 
         Object ojugadorNacionalidad is a cWebForm
             Entry_Item jugador.Nacionalidad
-            Set piColumnSpan to 10
+            Set piColumnSpan to 0
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Nacionalidad"
         End_Object 
 
+        Object oDatosDeportivos is a cWebLabel
+            Set psCaption to "Datos deportivos"
+            Set psCSSClass to "ClubhousePlayerSection"
+            Set piColumnSpan to 0
+        End_Object
+        
         Object oequipoNombre is a cWebForm
             Entry_Item equipo.Nombre
-            Set piColumnSpan to 12
+            Set piColumnSpan to 0
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Equipo"
@@ -180,6 +202,7 @@ Object oZoomJugador is a cWebView
     Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
         
         Boolean bTieneJugador
+        String sTituloFicha
         
         Case Begin
             Case (NavigateData.eNavigateType = nfFromMain)
@@ -200,12 +223,15 @@ Object oZoomJugador is a cWebView
 
         // Muestra en el breadcrumb el nombre del jugador o "Nuevo jugador".
         Get HasRecord of ojugador_DD to bTieneJugador
-        If bTieneJugador Begin
-            Send SetBreadCrumbCaption (Trim(jugador.Nombre) + " " + Trim(jugador.Apellido))
+            If bTieneJugador Begin
+                Move (Trim(jugador.Nombre) + " " + Trim(jugador.Apellido)) to sTituloFicha
         End
-        Else Begin
-            Send SetBreadCrumbCaption "Nuevo jugador"
-        End
+            Else Begin
+                Move "Nuevo jugador" to sTituloFicha
+            End
+
+        Send SetBreadCrumbCaption sTituloFicha
+        WebSet psCaption of oTituloFichaJugador to sTituloFicha
         
         Send SetActionButtons
 
