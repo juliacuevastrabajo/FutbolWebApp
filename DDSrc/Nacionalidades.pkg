@@ -1,0 +1,10 @@
+﻿Use DDValTbl.pkg
+
+Object oNacionalidades is a CodeValidationTable
+    Set Type_Value to "NACION"
+    Set Allow_Blank_State to True
+
+    // La descripción conserva el texto que ya guardan los jugadores y entrenadores.
+    Set Code_Field to (RefTable(CodeMast.Description))
+    Set Code_Load_Object to 0
+End_Object

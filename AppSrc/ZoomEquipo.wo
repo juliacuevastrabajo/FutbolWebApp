@@ -26,6 +26,8 @@ Object oZoomEquipo is a cWebView
 
     Object oequipo_DD is a cequipoDataDictionary
         Set DDO_Server To oliga_DD
+        // La baja se permite si el equipo no tiene jugadores ni entrenador.
+        Set Cascade_Delete_State to False
     End_Object 
 
     Set Main_DD To oequipo_DD
