@@ -9,6 +9,15 @@ Class cligaDataDictionary is a DataDictionary
         Forward Send Construct_Object
         Set Main_File to liga.File_Number
 
+        Set Key_Field_State Field liga.ID to True
+        Set Protect_Key_State to True
+        Set Field_Option Field liga.ID DD_DISPLAYONLY to True
+        Set Field_Option Field liga.Nombre DD_REQUIRED to True
+        Set Field_Option Field liga.Nombre DD_COMMIT to True
+        Set Field_Option Field liga.Pais DD_REQUIRED to True
+        Set Field_Option Field liga.EquiposMax DD_REQUIRED to True
+        Set Field_Option Field liga.Equipos DD_DISPLAYONLY to True
+
         Set Add_Client_File to equipo.File_Number
 
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
@@ -17,5 +26,14 @@ Class cligaDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
     End_Procedure
+
+    Procedure Field_Defaults
+        Forward Send Field_Defaults
+        Set Field_Changed_Value Field liga.EquiposMax to 20
+    End_Procedure
+
+    Function Field_CommitNoEnterOnIndex Integer iField Returns Boolean
+        Function_Return True
+    End_Function
 
 End_Class

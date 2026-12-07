@@ -7,6 +7,8 @@ Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
+Use cWebCombo.pkg
+Use cWebButton.pkg
 Use SelectEquipo.wo
 
 Use cligaDataDictionary.dd
@@ -58,7 +60,7 @@ Object oZoomEntrenador is a cWebView
             Set psLabel to "Apellido"
         End_Object 
 
-        Object oentrenadorNacionalidad is a cWebForm
+        Object oentrenadorNacionalidad is a cWebCombo
             Entry_Item entrenador.Nacionalidad
             Set piColumnSpan to 10
             Set piColumnIndex to 0
@@ -79,7 +81,32 @@ Object oZoomEntrenador is a cWebView
             Procedure OnPrompt
                 Send NavigatePath
             End_Procedure
-        End_Object 
+
+            Procedure OnNavigateBack Handle hoCallback tWebNavigateData NavigateData
+                Forward Send OnNavigateBack hoCallback NavigateData
+                Send SetActionButtons
+            End_Procedure
+        End_Object
+
+        Object oDespedirEntrenador is a cWebButton
+            Set psCaption to "Despedir entrenador"
+            Set pbRender to False
+            Set piColumnSpan to 0
+
+            Procedure OnClick
+                tWebNavigateData NavigateData
+                Boolean bTieneEntrenador bTieneEquipo
+
+                Get GetNavigateData to NavigateData
+                Get HasRecord of oentrenador_DD to bTieneEntrenador
+                Get HasRecord of oequipo_DD to bTieneEquipo
+                If (bTieneEntrenador and bTieneEquipo and not(NavigateData.bReadOnly)) Begin
+                    // Limpia solo el equipo. La ficha se guarda con Guardar.
+                    Send Request_ClearBindingTable of oequipoNombre
+                    Send SetActionButtons
+                End
+            End_Procedure
+        End_Object
     End_Object 
 
     Object oActionGroup is a cWebMenuGroup
@@ -121,6 +148,7 @@ Object oZoomEntrenador is a cWebView
             Set peActionDisplay to adMenu
             Procedure OnClick
                 Send RefreshRecord
+                Send SetActionButtons
             End_Procedure
 
         End_Object 
@@ -128,12 +156,14 @@ Object oZoomEntrenador is a cWebView
 
     Procedure SetActionButtons
         tWebNavigateData NavigateData
-        Boolean bHasRecord
+        Boolean bHasRecord bTieneEquipo
         Handle hoDD
 
         Get Server to hoDD
         Get GetNavigateData to NavigateData
         Get HasRecord of hoDD to bHasRecord
+        Get HasRecord of oequipo_DD to bTieneEquipo
+        WebSet pbRender of oDespedirEntrenador to (bHasRecord and bTieneEquipo and not(NavigateData.bReadOnly))
 
         // let's hide all buttons and then Show the ones we want
         WebSet pbRender of oEditBtn to False
