@@ -4,6 +4,8 @@ Open jugadorposicion
 Open jugador
 Open posicion
 
+Define C_IndiceJugadorPosicion for 2
+
 Class cjugadorposicionDataDictionary is a DataDictionary
     
     Procedure Construct_Object
@@ -23,5 +25,16 @@ Class cjugadorposicionDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
     End_Procedure
+
+    Function ExisteAsignacion Integer iJugadorID Integer iPosicionID Returns Boolean
+        Boolean bExiste
+
+        Send Clear
+        Move iJugadorID to jugadorposicion.JugadorID
+        Move iPosicionID to jugadorposicion.PosicionID
+        Send Request_Find EQ jugadorposicion.File_Number C_IndiceJugadorPosicion
+        Move (Found) to bExiste
+        Function_Return bExiste
+    End_Function
 
 End_Class
