@@ -4,6 +4,7 @@ Use cWebGroup.pkg
 Use cWebList.pkg
 Use cWebColumn.pkg
 Use cWebButton.pkg
+Use cWebDragDropHelper.pkg
 
 Use cjugadorposicionDataDictionary.dd
 Use cposicionDataDictionary.dd
@@ -71,7 +72,10 @@ Object oSelectJugadorPosicion is a cWebView
                 Set piColumnSpan to 0
 
                 Procedure OnClick
-                    Send AnadirPosicion
+                    String sFila
+
+                    WebGet psCurrentRowId of oPosicionesTotales to sFila
+                    Send AnadirPosicion (DeserializeRowID(sFila)) True
                 End_Procedure
             End_Object
         End_Object
@@ -105,10 +109,40 @@ Object oSelectJugadorPosicion is a cWebView
                 Set piColumnSpan to 0
 
                 Procedure OnClick
-                    Send QuitarPosicion
+                    String sFila
+
+                    WebGet psCurrentRowId of oPosicionesJugador to sFila
+                    Send QuitarPosicion (DeserializeRowID(sFila)) True
                 End_Procedure
             End_Object
         End_Object
+    End_Object
+
+    Object oArrastrePosiciones is a cWebDragDropHelper
+        Send RegisterDragSource oPosicionesTotales C_WebDragListRow
+        Send RegisterDragSource oPosicionesJugador C_WebDragListRow
+        Send RegisterDropTarget oPosicionesTotales C_WebDropListRow
+        Send RegisterDropTarget oPosicionesJugador C_WebDropListRow
+
+        Procedure OnDrop Handle hoDragSource Handle hoDropTarget WebDropPosition eDropPosition
+            tWebListDragData DatosArrastre
+            RowID riFila
+            Boolean bAnadir bQuitar
+
+            If (hoDragSource = hoDropTarget) Procedure_Return
+
+            Move (hoDragSource = oPosicionesTotales and hoDropTarget = oPosicionesJugador) to bAnadir
+            Move (hoDragSource = oPosicionesJugador and hoDropTarget = oPosicionesTotales) to bQuitar
+            If (not(bAnadir or bQuitar)) Procedure_Return
+
+            // El origen entrega la fila arrastrada aunque haya otra seleccionada.
+            Get DragData of hoDragSource to DatosArrastre
+            Move (DeserializeRowID(DatosArrastre.data.sRowID)) to riFila
+            If (IsNullRowID(riFila)) Procedure_Return
+
+            If bAnadir Send AnadirPosicion riFila False
+            Else Send QuitarPosicion riFila False
+        End_Procedure
     End_Object
 
     Procedure OnNavigateForward tWebNavigateData NavigateData Handle hoInvokingView Handle hoInvokingObject
@@ -116,22 +150,18 @@ Object oSelectJugadorPosicion is a cWebView
         Send FindFromTop of oPosicionesTotales
     End_Procedure
 
-    Procedure AnadirPosicion
+    Procedure AnadirPosicion RowID riPosicion Boolean bAvisarSinFila
         Integer iJugadorID iPosicionID
-        String sFila
-        RowID riPosicion
         Boolean bEncontrada bExiste
 
         Get Field_Current_Value of ojugador_DD Field jugador.ID to iJugadorID
         If (iJugadorID = 0) Procedure_Return
 
-        WebGet psCurrentRowId of oPosicionesTotales to sFila
-        Move (DeserializeRowID(sFila)) to riPosicion
         If (not(IsNullRowID(riPosicion))) Begin
             Get FindByRowIdEx of oposicionCatalogo_DD posicion.File_Number riPosicion to bEncontrada
         End
         If (not(bEncontrada)) Begin
-            Send ShowInfoBox "Selecciona una fila de Posiciones totales."
+            If bAvisarSinFila Send ShowInfoBox "Selecciona una fila de Posiciones totales."
             Procedure_Return
         End
 
@@ -146,8 +176,10 @@ Object oSelectJugadorPosicion is a cWebView
         Send Clear of ojugadorposicion_DD
         Get FindByRowIdEx of oposicionAsignada_DD posicion.File_Number riPosicion to bEncontrada
         If (not(bEncontrada)) Begin
-            Send ShowInfoBox "La posición seleccionada ya no está disponible."
-            Send RefreshListFromDD of oPosicionesTotales
+            If bAvisarSinFila Begin
+                Send ShowInfoBox "La posición seleccionada ya no está disponible."
+                Send RefreshListFromDD of oPosicionesTotales
+            End
             Procedure_Return
         End
 
@@ -155,22 +187,18 @@ Object oSelectJugadorPosicion is a cWebView
         If (not(Err)) Send RefreshListFromDD of oPosicionesJugador
     End_Procedure
 
-    Procedure QuitarPosicion
+    Procedure QuitarPosicion RowID riAsignacion Boolean bAvisarSinFila
         Integer iJugadorID
-        String sFila
-        RowID riAsignacion
         Boolean bEncontrada
 
         Get Field_Current_Value of ojugador_DD Field jugador.ID to iJugadorID
         If (iJugadorID = 0) Procedure_Return
 
-        WebGet psCurrentRowId of oPosicionesJugador to sFila
-        Move (DeserializeRowID(sFila)) to riAsignacion
         If (not(IsNullRowID(riAsignacion))) Begin
             Get FindByRowIdEx of ojugadorposicion_DD jugadorposicion.File_Number riAsignacion to bEncontrada
         End
         If (not(bEncontrada) or jugadorposicion.JugadorID <> iJugadorID) Begin
-            Send ShowInfoBox "Selecciona una fila de Posiciones del jugador."
+            If bAvisarSinFila Send ShowInfoBox "Selecciona una fila de Posiciones del jugador."
             Procedure_Return
         End
 
