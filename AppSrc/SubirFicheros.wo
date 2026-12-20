@@ -1,0 +1,127 @@
+﻿Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebGroup.pkg
+Use cWebLabel.pkg
+Use cWebFileUploadButton.pkg
+Use cWebDragDropFileHelper.pkg
+Use WinUuid.pkg
+
+Object oSubirFicheros is a cWebView
+    Set psCaption to "Subir ficheros"
+    Set peWebViewStyle to wvsDrilldown
+    Set peViewType to vtUndefined
+    Set piMaxWidth to 1024
+    Set pbShowCaption to False
+    Set piColumnCount to 12
+
+    Object oWebMainPanel is a cWebPanel
+        Set psCSSClass to "ClubhouseSheet"
+        Set piColumnCount to 12
+        WebSetResponsive piColumnCount rmMobile to 4
+
+        Object oInstrucciones is a cWebLabel
+            Set piColumnSpan to 0
+            Set psCaption to "Arrastra PDF a Blanco o Negro. Máximo 1.000.000 bytes por archivo."
+        End_Object
+
+        Object oBlanco is a cWebGroup
+            Set psCaption to "Blanco"
+            Set psCSSClass to "ClubhouseDropZone ClubhouseDropBlanco"
+            Set piHeight to 200
+            Set piColumnSpan to 6
+            WebSetResponsive piColumnSpan rmMobile to 0
+        End_Object
+
+        Object oNegro is a cWebGroup
+            Set psCaption to "Negro"
+            Set psCSSClass to "ClubhouseDropZone ClubhouseDropNegro"
+            Set piHeight to 200
+            Set piColumnSpan to 6
+            Set piColumnIndex to 6
+            WebSetResponsive piColumnSpan rmMobile to 0
+            WebSetResponsive piColumnIndex rmMobile to 0
+        End_Object
+
+        Object oSubirPDF is a cWebFileUploadButton
+            Set psCaption to "Seleccionar PDF para Blanco"
+            Set pbMultiFile to True
+            Set piColumnSpan to 0
+
+            Function OnFileUpload String sFileName BigInt iBytes String sMime Returns String
+                String sCarpeta sRuta
+                Get psCarpetaBlanco of ghoWebResourceManager to sCarpeta
+                Get RutaPDF sFileName iBytes sCarpeta to sRuta
+                Function_Return sRuta
+            End_Function
+
+            Procedure OnFileFinished String sFileName String sLocalPath
+                Send AvisarSiRechazado sFileName sLocalPath
+            End_Procedure
+        End_Object
+    End_Object
+
+    Object oArrastrePDF is a cWebDragDropFileHelper
+        Send RegisterDropTarget oBlanco C_WebDropOnControl
+        Send RegisterDropTarget oNegro C_WebDropOnControl
+
+        Function OnFileDrop String sFileName BigInt iBytes String sMime Handle hoDropTarget WebDropPosition eDropPosition Returns String
+            String sCarpeta sRuta
+
+            If (hoDropTarget = oBlanco) Get psCarpetaBlanco of ghoWebResourceManager to sCarpeta
+            Else If (hoDropTarget = oNegro) Get psCarpetaNegro of ghoWebResourceManager to sCarpeta
+            Else Function_Return ""
+
+            Get RutaPDF sFileName iBytes sCarpeta to sRuta
+            Function_Return sRuta
+        End_Function
+
+        Procedure OnFileFinished String sFileName String sLocalPath
+            Send AvisarSiRechazado sFileName sLocalPath
+        End_Procedure
+    End_Object
+
+    // El botón y el arrastre validan lo mismo, sin depender del MIME del navegador.
+    Function RutaPDF String sFileName BigInt iBytes String sCarpeta Returns String
+        String sBase sNombre sCaracter sRuta sIdentificador
+        Integer i
+        Boolean bExiste
+
+        If (Lowercase(Right(sFileName, 4)) <> ".pdf") Begin
+            Send ShowInfoBox "Solo se admiten archivos PDF."
+            Function_Return ""
+        End
+        If (iBytes <= 0 or iBytes > C_MaxBytesPDF) Begin
+            Send ShowInfoBox "El PDF debe ocupar entre 1 y 1.000.000 bytes."
+            Function_Return ""
+        End
+        If (sCarpeta = "") Function_Return ""
+
+        // Conserva una parte del nombre y añade un identificador único.
+        Move (Left(sFileName, Length(sFileName) - 4)) to sBase
+        Move (Left(sBase, 100)) to sBase
+        For i from 1 to (Length(sBase))
+            Move (Mid(sBase, 1, i)) to sCaracter
+            If (Pos(sCaracter, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_") = 0) Move "_" to sCaracter
+            Move (sNombre + sCaracter) to sNombre
+        Loop
+        If (sNombre = "") Move "documento" to sNombre
+
+        Repeat
+            Get RandomHexUUID to sIdentificador
+            If (sIdentificador = "") Begin
+                Send ShowInfoBox "No se pudo generar un nombre para el PDF."
+                Function_Return ""
+            End
+            Move (sCarpeta + "\" + sIdentificador + "_" + sNombre + ".pdf") to sRuta
+            File_Exist sRuta bExiste
+        Until (not(bExiste))
+
+        Function_Return sRuta
+    End_Function
+
+    Procedure AvisarSiRechazado String sFileName String sLocalPath
+        Boolean bExiste
+        If (sLocalPath <> "") File_Exist sLocalPath bExiste
+        If (not(bExiste)) Send ShowInfoBox ("El archivo " + sFileName + " se rechazó porque no es un PDF válido o supera el límite.")
+    End_Procedure
+End_Object
