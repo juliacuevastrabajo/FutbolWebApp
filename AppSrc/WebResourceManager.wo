@@ -1,4 +1,60 @@
-Use cWebResourceManager.pkg
+﻿Use cWebResourceManager.pkg
+
+Define C_MaxBytesPDF for 1000000
 
 Object oWebResourceManager is a cWebResourceManager
+    Property String psCarpetaBlanco ""
+    Property String psCarpetaNegro ""
+
+    Procedure End_Construct_Object
+        String sBase sBlanco sNegro
+        Boolean bBlanco bNegro
+
+        Forward Send End_Construct_Object
+        Get UploadFolder of ghoWebApp True to sBase
+        If (sBase = "") Procedure_Return
+
+        Move (sBase + "\Blanco") to sBlanco
+        Move (sBase + "\Negro") to sNegro
+        Get CreateDirectoryRecursive sBlanco to bBlanco
+        Get CreateDirectoryRecursive sNegro to bNegro
+        If (not(bBlanco and bNegro)) Begin
+            Error DFERR_OPERATOR "No se pudieron crear las carpetas Blanco y Negro."
+            Procedure_Return
+        End
+
+        Set psCarpetaBlanco to sBlanco
+        Set psCarpetaNegro to sNegro
+        Send RegisterUploadFolder sBlanco
+        Send RegisterUploadFolder sNegro
+    End_Procedure
+
+    // Comprueba los bytes reales al terminar la transferencia.
+    Procedure FileUploadFinished String sPath
+        String sBlanco sNegro sRuta sCabecera
+        Integer iCanal
+        BigInt iBytes
+
+        Forward Send FileUploadFinished sPath
+        Get psCarpetaBlanco to sBlanco
+        Get psCarpetaNegro to sNegro
+        Move (Lowercase(sBlanco + "\")) to sBlanco
+        Move (Lowercase(sNegro + "\")) to sNegro
+        Move (Lowercase(sPath)) to sRuta
+
+        If (Left(sRuta, Length(sBlanco)) <> sBlanco and Left(sRuta, Length(sNegro)) <> sNegro) Procedure_Return
+
+        Move (Seq_New_Channel()) to iCanal
+        If (iCanal < 0) Begin
+            EraseFile sPath
+            Procedure_Return
+        End
+        Direct_Input channel iCanal ("binary:" + sPath)
+        Get_Channel_Size iCanal to iBytes
+        If (iBytes >= 5 and iBytes <= C_MaxBytesPDF) Read_Block channel iCanal sCabecera 5
+        Close_Input channel iCanal
+        Send Seq_Release_Channel iCanal
+
+        If (iBytes > C_MaxBytesPDF or sCabecera <> "%PDF-") EraseFile sPath
+    End_Procedure
 End_Object

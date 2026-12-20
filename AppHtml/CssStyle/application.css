@@ -195,3 +195,25 @@ body, .WebApp { font-family: "Segoe UI", Arial, sans-serif; }
     font-size: 15px;
     font-weight: 700;
 }
+
+/* Zonas de subida de PDF */
+#OWEBAPP .ClubhouseDropZone > .WebCon_Inner > div > .WebContainer {
+    background: #fff;
+    border: 2px dashed #9ab5a8;
+    border-radius: 12px;
+    box-shadow: none;
+}
+#OWEBAPP .ClubhouseDropNegro > .WebCon_Inner > div > .WebContainer {
+    background: var(--ff-ink);
+    border-color: #52716c;
+}
+#OWEBAPP .ClubhouseDropNegro .WebGrp_Caption {
+    color: #fff;
+}
+#OWEBAPP .ClubhouseDropZone.WebCon_DragHover > .WebCon_Inner > div > .WebContainer {
+    background: #e2f5e9;
+    border-color: var(--ff-green);
+}
+#OWEBAPP .ClubhouseDropNegro.WebCon_DragHover .WebGrp_Caption {
+    color: var(--ff-ink);
+}
