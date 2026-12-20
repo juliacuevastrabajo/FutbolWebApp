@@ -20,3 +20,6 @@ Data/*.k[0-9]*
 # Clave local y dependencias generadas
 AppSrc/LoginEncryptionKey.inc
 *.dep
+
+# PDF subidos desde la aplicación
+/Data/Uploads/
